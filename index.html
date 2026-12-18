@@ -663,26 +663,27 @@
       renderAll();
     }
 
-    function updateHeader() {
+        function updateHeader() {
       const titleEl = document.getElementById('header-title');
       const prevBtn = document.getElementById('header-prev-btn');
       const nextBtn = document.getElementById('header-next-btn');
 
       if (currentTab === 'calendar') {
         titleEl.textContent = `${viewYear}년 ${viewMonth + 1}월`;
-        prevBtn.style.visibility = 'block';
-        nextBtn.style.visibility = 'block';
+        prevBtn.hidden = false;
+        nextBtn.hidden = false;
       } else if (currentTab === 'tasks') {
         const [y, m] = selectedDate.split('-');
         titleEl.textContent = `${y}년 ${Number(m)}월 할 일`;
-        prevBtn.style.visibility = 'none';
-        nextBtn.style.visibility = 'none';
+        prevBtn.hidden = true;
+        nextBtn.hidden = true;
       } else {
         titleEl.textContent = '기록 · 디데이';
-        prevBtn.style.visibility = 'none';
-        nextBtn.style.visibility = 'none';
+        prevBtn.hidden = true;
+        nextBtn.hidden = true;
       }
     }
+
 
     document.getElementById('header-prev-btn').addEventListener('click', () => {
       viewMonth--;
