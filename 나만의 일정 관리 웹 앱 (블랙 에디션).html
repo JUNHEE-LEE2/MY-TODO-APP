@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0A0A0C" id="meta-theme-color">
+  <title>플래너 - 나만의 일정 앱</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Inter Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Theme CSS Variables */
+    :root, [data-theme="black"] {
+      --bg-main: #0A0A0C;
+      --bg-card: #16161A;
+      --bg-card-hover: #1E1E24;
+      --bg-input: #222228;
+      --border-subtle: #27272A;
+      --text-primary: #F4F4F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --accent: #F4F4F5;
+      --accent-text: #0A0A0C;
+      --accent-soft: rgba(255, 255, 255, 0.12);
+      --nav-bg: rgba(10, 10, 12, 0.88);
+    }
+
+    [data-theme="pink"] {
+      --bg-main: #FFF5F7;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FFE4E9;
+      --bg-input: #FCEEF2;
+      --border-subtle: #F7D6DE;
+      --text-primary: #2D1F24;
+      --text-secondary: #7A5C66;
+      --text-muted: #A68A94;
+      --accent: #F47292;
+      --accent-text: #FFFFFF;
+      --accent-soft: rgba(244, 114, 146, 0.15);
+      --nav-bg: rgba(255, 245, 247, 0.9);
+    }
+
+    [data-theme="blue"] {
+      --bg-main: #F2F7FC;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #E5F0FA;
+      --bg-input: #EDF4FB;
+      --border-subtle: #D5E4F3;
+      --text-primary: #1A2736;
+      --text-secondary: #536880;
+      --text-muted: #8497AD;
+      --accent: #4B9CE2;
+      --accent-text: #FFFFFF;
+      --accent-soft: rgba(75, 156, 226, 0.15);
+      --nav-bg: rgba(242, 247, 252, 0.9);
+    }
+
+    [data-theme="yellow"] {
+      --bg-main: #FFFDF2;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FFF6D6;
+      --bg-input: #FAF4E1;
+      --border-subtle: #EFE3B8;
+      --text-primary: #2E2818;
+      --text-secondary: #736645;
+      --text-muted: #A39675;
+      --accent: #EAB308;
+      --accent-text: #1F1B10;
+      --accent-soft: rgba(234, 179, 8, 0.18);
+      --nav-bg: rgba(255, 253, 242, 0.9);
+    }
+
+    [data-theme="white"] {
+      --bg-main: #F4F4F5;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #E4E4E7;
+      --bg-input: #F4F4F5;
+      --border-subtle: #E4E4E7;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #A1A1AA;
+      --accent: #18181B;
+      --accent-text: #FFFFFF;
+      --accent-soft: rgba(24, 24, 27, 0.08);
+      --nav-bg: rgba(255, 255, 255, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #050507;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* App Shell (Mobile centered frame on desktop) */
+    #app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @media (min-width: 500px) {
+      #app-shell {
+        box-shadow: 0 0 40px rgba(0,0,0,0.6);
+        border-left: 1px solid var(--border-subtle);
+        border-right: 1px solid var(--border-subtle);
+      }
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .theme-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .theme-nav {
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Hide scrollbar for clean mobile look */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Smooth bottom sheet animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* Checkbox styling */
+    .circle-check {
+      transition: all 0.18s ease;
+    }
+    .circle-check.checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+    .circle-check.checked svg {
+      stroke: var(--accent-text);
+    }
+  </style>
+</head>
+<body data-theme="black">
+  <div id="app-shell" data-theme="black">
+    
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 px-4 pt-4 pb-3 flex items-center justify-between" style="background-color: var(--bg-main);">
+      <div class="flex items-center gap-2">
+        <button id="header-prev-btn" class="p-1.5 rounded-full hover:opacity-70 transition" aria-label="이전 달">
+          <i data-lucide="chevron-left" class="w-5 h-5" style="color: var(--text-secondary);"></i>
+        </button>
+        <h1 id="header-title" class="text-lg font-bold tracking-tight">2026년 12월</h1>
+        <button id="header-next-btn" class="p-1.5 rounded-full hover:opacity-70 transition" aria-label="다음 달">
+          <i data-lucide="chevron-right" class="w-5 h-5" style="color: var(--text-secondary);"></i>
+        </button>
+      </div>
+
+      <!-- Theme Switcher Button -->
+      <div class="relative">
+        <button id="theme-toggle-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold theme-card active:scale-95 transition">
+          <span id="current-theme-dot" class="w-3 h-3 rounded-full border border-white/20" style="background-color: #18181B;"></span>
+          <span>테마</span>
+        </button>
+        <!-- Theme Dropdown -->
+        <div id="theme-menu" class="hidden absolute right-0 mt-2 p-2 rounded-2xl theme-card shadow-2xl z-30 flex items-center gap-2 animate-fade-in">
+          <button data-set-theme="black" class="w-8 h-8 rounded-full border-2 border-zinc-500 flex items-center justify-center transition hover:scale-110" style="background:#0A0A0C;" title="블랙"></button>
+          <button data-set-theme="pink" class="w-8 h-8 rounded-full border-2 border-transparent flex items-center justify-center transition hover:scale-110" style="background:#F47292;" title="핑크"></button>
+          <button data-set-theme="blue" class="w-8 h-8 rounded-full border-2 border-transparent flex items-center justify-center transition hover:scale-110" style="background:#4B9CE2;" title="하늘"></button>
+          <button data-set-theme="yellow" class="w-8 h-8 rounded-full border-2 border-transparent flex items-center justify-center transition hover:scale-110" style="background:#EAB308;" title="노랑"></button>
+          <button data-set-theme="white" class="w-8 h-8 rounded-full border-2 border-zinc-300 flex items-center justify-center transition hover:scale-110" style="background:#FFFFFF;" title="화이트"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 overflow-y-auto px-3 pb-28 no-scrollbar">
+      
+      <!-- ==================== TAB 1: CALENDAR ==================== -->
+      <section id="tab-calendar" class="space-y-4">
+        <!-- Monthly Grid Card -->
+        <div class="theme-card rounded-2xl p-2.5">
+          <!-- Weekday Headers -->
+          <div class="grid grid-cols-7 text-center text-[11px] font-semibold pb-2" style="color: var(--text-muted);">
+            <div class="text-rose-400">일</div>
+            <div>월</div>
+            <div>화</div>
+            <div>수</div>
+            <div>목</div>
+            <div>금</div>
+            <div class="text-sky-400">토</div>
+          </div>
+          <!-- Calendar Days Grid -->
+          <div id="calendar-grid" class="grid grid-cols-7 gap-y-1 gap-x-0.5">
+            <!-- JS populated -->
+          </div>
+        </div>
+
+        <!-- Selected Date Detail List -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 id="selected-date-label" class="text-sm font-bold flex items-center gap-2">
+              12월 18일 (금)
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--text-secondary);" id="selected-date-count">0개</span>
+            </h2>
+            <button onclick="openAddModal('event')" class="text-xs font-semibold flex items-center gap-1 px-2.5 py-1 rounded-full active:scale-95 transition" style="background: var(--accent-soft); color: var(--text-primary);">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 추가
+            </button>
+          </div>
+          <div id="selected-date-items" class="space-y-2">
+            <!-- JS populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TASKS (4-QUADRANT) ==================== -->
+      <section id="tab-tasks" class="hidden space-y-3.5">
+        <!-- Weekly Date Strip -->
+        <div class="theme-card rounded-2xl p-2">
+          <div id="weekly-strip" class="grid grid-cols-7 gap-1 text-center">
+            <!-- JS populated -->
+          </div>
+        </div>
+
+        <!-- 2x2 Eisenhower Matrix -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Quadrant 1: 중요 + 긴급 -->
+          <div class="theme-card rounded-2xl p-2.5 flex flex-col min-h-[210px]">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                <span class="text-xs font-bold text-rose-400">중요 + 긴급</span>
+              </div>
+              <button onclick="openAddModal('task', 'q1')" class="w-5 h-5 rounded-full flex items-center justify-center bg-rose-500/15 text-rose-400 active:scale-90 transition">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <div id="quad-q1" class="space-y-2 flex-1"></div>
+          </div>
+
+          <!-- Quadrant 2: 중요 -->
+          <div class="theme-card rounded-2xl p-2.5 flex flex-col min-h-[210px]">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="text-xs font-bold text-amber-400">중요</span>
+              </div>
+              <button onclick="openAddModal('task', 'q2')" class="w-5 h-5 rounded-full flex items-center justify-center bg-amber-400/15 text-amber-400 active:scale-90 transition">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <div id="quad-q2" class="space-y-2 flex-1"></div>
+          </div>
+
+          <!-- Quadrant 3: 긴급 -->
+          <div class="theme-card rounded-2xl p-2.5 flex flex-col min-h-[210px]">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span class="text-xs font-bold text-sky-400">긴급</span>
+              </div>
+              <button onclick="openAddModal('task', 'q3')" class="w-5 h-5 rounded-full flex items-center justify-center bg-sky-400/15 text-sky-400 active:scale-90 transition">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <div id="quad-q3" class="space-y-2 flex-1"></div>
+          </div>
+
+          <!-- Quadrant 4: 둘 다 아님ㅋㅋ -->
+          <div class="theme-card rounded-2xl p-2.5 flex flex-col min-h-[210px]">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="text-xs font-bold text-emerald-400">둘 다 아님ㅋㅋ</span>
+              </div>
+              <button onclick="openAddModal('task', 'q4')" class="w-5 h-5 rounded-full flex items-center justify-center bg-emerald-400/15 text-emerald-400 active:scale-90 transition">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <div id="quad-q4" class="space-y-2 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: RECORDS & D-DAY ==================== -->
+      <section id="tab-records" class="hidden space-y-5">
+        <!-- D-Day Section -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-bold flex items-center gap-1.5">
+              <i data-lucide="flag" class="w-4 h-4 text-rose-400"></i> 디데이 (D-Day)
+            </h2>
+            <button onclick="toggleDdayForm()" class="text-xs font-semibold px-2.5 py-1 rounded-full active:scale-95 transition" style="background: var(--accent-soft);">
+              + 디데이 추가
+            </button>
+          </div>
+
+          <!-- Add D-Day Inline Form -->
+          <div id="dday-form" class="hidden theme-card rounded-2xl p-3 space-y-2.5 animate-fade-in">
+            <input id="dday-title-input" type="text" placeholder="디데이 제목 (예: 종강, 여행, 시험)" class="w-full theme-input rounded-xl px-3 py-2 text-sm outline-none">
+            <div class="flex gap-2">
+              <input id="dday-date-input" type="date" class="flex-1 theme-input rounded-xl px-3 py-2 text-sm outline-none">
+              <button onclick="saveDday()" class="px-4 py-2 rounded-xl text-sm font-bold active:scale-95 transition" style="background: var(--accent); color: var(--accent-text);">
+                저장
+              </button>
+            </div>
+          </div>
+
+          <div id="dday-list" class="space-y-2">
+            <!-- JS populated -->
+          </div>
+        </div>
+
+        <!-- Daily Memo / Record Section -->
+        <div class="space-y-2.5">
+          <h2 class="text-sm font-bold flex items-center gap-1.5 px-1">
+            <i data-lucide="book-open" class="w-4 h-4 text-amber-400"></i> 오늘의 기록
+          </h2>
+          <div class="theme-card rounded-2xl p-3 space-y-2">
+            <textarea id="memo-input" rows="2" placeholder="오늘 있었던 일이나 짧은 메모를 남겨보세요..." class="w-full theme-input rounded-xl px-3 py-2.5 text-sm outline-none resize-none"></textarea>
+            <div class="flex justify-end">
+              <button onclick="saveMemo()" class="px-4 py-1.5 rounded-xl text-xs font-bold active:scale-95 transition" style="background: var(--accent); color: var(--accent-text);">
+                기록 남기기
+              </button>
+            </div>
+          </div>
+          <div id="memo-list" class="space-y-2">
+            <!-- JS populated -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="theme-nav fixed bottom-0 w-full max-w-[480px] z-30 px-4 pt-2 pb-5 flex items-center justify-around">
+      <button data-tab="calendar" class="nav-btn flex flex-col items-center gap-1 px-4 py-1 transition" style="color: var(--text-primary);">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">캘린더</span>
+      </button>
+
+      <button data-tab="tasks" class="nav-btn flex flex-col items-center gap-1 px-4 py-1 transition" style="color: var(--text-muted);">
+        <i data-lucide="check-square" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">할 일</span>
+      </button>
+
+      <button data-tab="records" class="nav-btn flex flex-col items-center gap-1 px-4 py-1 transition" style="color: var(--text-muted);">
+        <i data-lucide="book-open" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">기록</span>
+      </button>
+
+      <!-- Prominent Add Button -->
+      <button onclick="openAddModal('event')" class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg active:scale-90 transition" style="background-color: var(--accent); color: var(--accent-text);" aria-label="추가">
+        <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
+      </button>
+    </nav>
+
+    <!-- ==================== ADD / EDIT MODAL ==================== -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-xs">
+      <div class="w-full max-w-[480px] rounded-t-3xl p-5 pb-8 animate-slide-up max-h-[90vh] overflow-y-auto no-scrollbar" style="background-color: var(--bg-card); border-top: 1px solid var(--border-subtle);">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between mb-4">
+          <button onclick="closeAddModal()" class="text-sm font-medium" style="color: var(--text-secondary);">취소</button>
+          <h3 class="text-base font-bold">새로 추가</h3>
+          <button onclick="submitItemForm()" class="text-sm font-bold px-3 py-1 rounded-full active:scale-95 transition" style="background: var(--accent); color: var(--accent-text);">저장</button>
+        </div>
+
+        <!-- Smart Natural Language Input -->
+        <div class="mb-4">
+          <label class="text-[11px] font-semibold block mb-1.5" style="color: var(--text-secondary);">✨ 말하듯 입력하면 날짜·시간을 자동으로 채워줘요</label>
+          <input id="smart-input" type="text" placeholder="예: 내일 오후 3시 팀 회의 또는 12/25 크리스마스" class="w-full theme-input rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-zinc-500">
+        </div>
+
+        <!-- Type Toggle: 일정 / 할 일 -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl mb-4" style="background-color: var(--bg-input);">
+          <button id="type-event-btn" onclick="setFormType('event')" class="py-2 rounded-xl text-xs font-bold transition">일정</button>
+          <button id="type-task-btn" onclick="setFormType('task')" class="py-2 rounded-xl text-xs font-bold transition">할 일 (4분면)</button>
+        </div>
+
+        <!-- Title -->
+        <div class="space-y-3">
+          <div>
+            <input id="form-title" type="text" placeholder="제목을 입력하세요" class="w-full theme-input rounded-xl px-3.5 py-2.5 text-sm font-medium outline-none">
+          </div>
+
+          <!-- Category Pills -->
+          <div>
+            <span class="text-[11px] font-semibold block mb-1.5" style="color: var(--text-muted);">카테고리</span>
+            <div class="flex flex-wrap gap-2" id="category-pills">
+              <button type="button" data-cat="study" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>학교/공부
+              </button>
+              <button type="button" data-cat="personal" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>개인
+              </button>
+              <button type="button" data-cat="workout" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>운동
+              </button>
+              <button type="button" data-cat="important" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>중요
+              </button>
+            </div>
+          </div>
+
+          <!-- Quadrant Selector (Shown only for Tasks) -->
+          <div id="quadrant-selector" class="hidden">
+            <span class="text-[11px] font-semibold block mb-1.5" style="color: var(--text-muted);">중요도 · 긴급도 구역</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-quad="q1" class="quad-pill py-2 px-2 rounded-xl text-xs font-semibold border transition">🔴 중요 + 긴급</button>
+              <button type="button" data-quad="q2" class="quad-pill py-2 px-2 rounded-xl text-xs font-semibold border transition">🟡 중요</button>
+              <button type="button" data-quad="q3" class="quad-pill py-2 px-2 rounded-xl text-xs font-semibold border transition">🔵 긴급</button>
+              <button type="button" data-quad="q4" class="quad-pill py-2 px-2 rounded-xl text-xs font-semibold border transition">🟢 둘 다 아님ㅋㅋ</button>
+            </div>
+          </div>
+
+          <!-- Date & Time -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <span class="text-[11px] font-semibold block mb-1" style="color: var(--text-muted);">날짜</span>
+              <input id="form-date" type="date" class="w-full theme-input rounded-xl px-3 py-2 text-sm outline-none">
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-semibold" style="color: var(--text-muted);">시간</span>
+                <label class="flex items-center gap-1 text-[11px] cursor-pointer" style="color: var(--text-secondary);">
+                  <input id="form-allday" type="checkbox" class="accent-zinc-400" onchange="toggleAllDay()"> 종일
+                </label>
+              </div>
+              <input id="form-time" type="time" class="w-full theme-input rounded-xl px-3 py-2 text-sm outline-none">
+            </div>
+          </div>
+
+          <!-- Memo -->
+          <div>
+            <span class="text-[11px] font-semibold block mb-1" style="color: var(--text-muted);">메모 (선택)</span>
+            <input id="form-memo" type="text" placeholder="장소나 간단한 메모" class="w-full theme-input rounded-xl px-3.5 py-2.5 text-sm outline-none">
+          </div>
+
+          <!-- D-Day Toggle -->
+          <label class="flex items-center justify-between py-2 px-1 cursor-pointer">
+            <span class="text-xs font-semibold" style="color: var(--text-secondary);">디데이(D-Day) 배지 표시</span>
+            <input id="form-dday" type="checkbox" class="w-4 h-4 accent-rose-400">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold shadow-xl animate-fade-in" style="background: var(--accent); color: var(--accent-text);">
+      저장되었습니다
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & CONSTANTS ====================
+    const STORAGE_KEY = 'planner_app_data_v1';
+
+    const CATEGORIES = {
+      study:     { name: '학교/공부', color: '#38BDF8', bg: 'rgba(56, 189, 248, 0.18)', text: '#38BDF8' },
+      personal:  { name: '개인',      color: '#FBBF24', bg: 'rgba(251, 191, 36, 0.18)', text: '#FBBF24' },
+      workout:   { name: '운동',      color: '#34D399', bg: 'rgba(52, 211, 153, 0.18)', text: '#34D399' },
+      important: { name: '중요',      color: '#FB7185', bg: 'rgba(251, 113, 133, 0.18)', text: '#FB7185' }
+    };
+
+    const THEME_DOTS = {
+      black: '#18181B',
+      pink: '#F47292',
+      blue: '#4B9CE2',
+      yellow: '#EAB308',
+      white: '#FFFFFF'
+    };
+
+    const THEME_META_COLORS = {
+      black: '#0A0A0C',
+      pink: '#FFF5F7',
+      blue: '#F2F7FC',
+      yellow: '#FFFDF2',
+      white: '#F4F4F5'
+    };
+
+    const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+    const todayObj = new Date();
+    function toDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    const TODAY_STR = toDateStr(todayObj);
+
+    function addDays(baseStr, diff) {
+      const [y, m, d] = baseStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + diff);
+      return toDateStr(dt);
+    }
+
+    // Default initial sample data so the app looks immediately rich
+    function getDefaultData() {
+      return {
+        theme: 'black',
+        items: [
+          { id: '1', type: 'event', title: '팀 프로젝트 회의', category: 'study', date: TODAY_STR, time: '15:00', allDay: false, memo: '카페 2층', showDday: false, completed: false },
+          { id: '2', type: 'event', title: '저녁 헬스장 운동', category: 'workout', date: TODAY_STR, time: '19:30', allDay: false, memo: '하체 루틴', showDday: false, completed: false },
+          { id: '3', type: 'event', title: '크리스마스 약속', category: 'personal', date: `${todayObj.getFullYear()}-12-25`, time: '18:00', allDay: false, memo: '', showDday: true, completed: false },
+          { id: '4', type: 'task', title: '과제 최종 제출하기', category: 'important', quadrant: 'q1', date: TODAY_STR, time: '', allDay: true, memo: '', showDday: true, completed: false },
+          { id: '5', type: 'task', title: '영어 단어 50개 암기', category: 'study', quadrant: 'q2', date: addDays(TODAY_STR, 2), time: '', allDay: true, memo: '', showDday: true, completed: false },
+          { id: '6', type: 'task', title: '택배 반품 접수', category: 'personal', quadrant: 'q3', date: addDays(TODAY_STR, 1), time: '', allDay: true, memo: '', showDday: false, completed: false },
+          { id: '7', type: 'task', title: '가보고 싶은 카페 정리', category: 'personal', quadrant: 'q4', date: addDays(TODAY_STR, 5), time: '', allDay: true, memo: '', showDday: false, completed: true }
+        ],
+        ddays: [
+          { id: 'd1', title: '크리스마스', date: `${todayObj.getFullYear()}-12-25` },
+          { id: 'd2', title: '새해 첫날', date: `${todayObj.getFullYear() + 1}-01-01` }
+        ],
+        memos: [
+          { id: 'm1', date: TODAY_STR, text: '나만의 일정 웹 앱 첫 버전 완성! 유료 구독 없이 써야지.' }
+        ]
+      };
+    }
+
+    let appData = loadData();
+    let currentTab = 'calendar';
+    let viewYear = todayObj.getFullYear();
+    let viewMonth = todayObj.getMonth(); // 0-indexed
+    let selectedDate = TODAY_STR;
+
+    // Form state
+    let formType = 'event';
+    let formCategory = 'personal';
+    let formQuadrant = 'q1';
+
+    // ==================== PERSISTENCE ====================
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Load error', e);
+      }
+      return getDefaultData();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error('Save error', e);
+      }
+    }
+
+    // ==================== THEME LOGIC ====================
+    function applyTheme(theme) {
+      appData.theme = theme;
+      document.body.setAttribute('data-theme', theme);
+      document.getElementById('app-shell').setAttribute('data-theme', theme);
+      document.getElementById('current-theme-dot').style.backgroundColor = THEME_DOTS[theme] || '#18181B';
+      document.getElementById('meta-theme-color').setAttribute('content', THEME_META_COLORS[theme] || '#0A0A0C');
+      saveData();
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('theme-menu').classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.setTheme);
+        document.getElementById('theme-menu').classList.add('hidden');
+      });
+    });
+
+    document.addEventListener('click', () => {
+      document.getElementById('theme-menu').classList.add('hidden');
+    });
+
+    // ==================== D-DAY HELPER ====================
+    function getDdayText(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      const base = new Date(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate());
+      const diffDays = Math.round((target - base) / (1000 * 60 * 60 * 24));
+      if (diffDays === 0) return { text: 'D-DAY', urgent: true };
+      if (diffDays > 0) return { text: `D-${diffDays}`, urgent: diffDays <= 3 };
+      return { text: `D+${Math.abs(diffDays)}`, urgent: false };
+    }
+
+    // ==================== TAB NAVIGATION ====================
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        switchTab(tab);
+      });
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-calendar').classList.toggle('hidden', tab !== 'calendar');
+      document.getElementById('tab-tasks').classList.toggle('hidden', tab !== 'tasks');
+      document.getElementById('tab-records').classList.toggle('hidden', tab !== 'records');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.style.color = active ? 'var(--text-primary)' : 'var(--text-muted)';
+      });
+
+      updateHeader();
+      renderAll();
+    }
+
+    function updateHeader() {
+      const titleEl = document.getElementById('header-title');
+      const prevBtn = document.getElementById('header-prev-btn');
+      const nextBtn = document.getElementById('header-next-btn');
+
+      if (currentTab === 'calendar') {
+        titleEl.textContent = `${viewYear}년 ${viewMonth + 1}월`;
+        prevBtn.style.visibility = 'visible';
+        nextBtn.style.visibility = 'visible';
+      } else if (currentTab === 'tasks') {
+        const [y, m] = selectedDate.split('-');
+        titleEl.textContent = `${y}년 ${Number(m)}월 할 일`;
+        prevBtn.style.visibility = 'hidden';
+        nextBtn.style.visibility = 'hidden';
+      } else {
+        titleEl.textContent = '기록 · 디데이';
+        prevBtn.style.visibility = 'hidden';
+        nextBtn.style.visibility = 'hidden';
+      }
+    }
+
+    document.getElementById('header-prev-btn').addEventListener('click', () => {
+      viewMonth--;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      updateHeader();
+      renderCalendar();
+    });
+
+    document.getElementById('header-next-btn').addEventListener('click', () => {
+      viewMonth++;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      updateHeader();
+      renderCalendar();
+    });
+
+    // ==================== RENDER: CALENDAR ====================
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+      // Previous month trailing days
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const cell = document.createElement('div');
+        cell.className = 'min-h-[68px] p-0.5 opacity-25 text-center text-[11px]';
+        cell.textContent = prevMonthDays - i;
+        grid.appendChild(cell);
+      }
+
+      // Current month days
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isToday = dateStr === TODAY_STR;
+        const isSelected = dateStr === selectedDate;
+        const dayOfWeek = new Date(viewYear, viewMonth, d).getDay();
+
+        const dayItems = appData.items.filter(it => it.date === dateStr);
+
+        const cell = document.createElement('button');
+        cell.className = `min-h-[68px] p-0.5 rounded-xl flex flex-col items-center gap-0.5 transition text-left w-full overflow-hidden`;
+        if (isSelected) {
+          cell.style.backgroundColor = 'var(--accent-soft)';
+          cell.style.outline = '1px solid var(--border-subtle)';
+        }
+
+        // Day number
+        const numSpan = document.createElement('span');
+        numSpan.className = 'text-[11px] font-semibold w-5 h-5 flex items-center justify-center rounded-full';
+        numSpan.textContent = d;
+        if (isToday) {
+          numSpan.style.backgroundColor = 'var(--accent)';
+          numSpan.style.color = 'var(--accent-text)';
+        } else if (dayOfWeek === 0) {
+          numSpan.classList.add('text-rose-400');
+        } else if (dayOfWeek === 6) {
+          numSpan.classList.add('text-sky-400');
+        }
+        cell.appendChild(numSpan);
+
+        // Pills (max 2 visible + count)
+        dayItems.slice(0, 2).forEach(it => {
+          const cat = CATEGORIES[it.category] || CATEGORIES.personal;
+          const pill = document.createElement('div');
+          pill.className = 'w-full px-1 py-[1px] rounded text-[9px] font-medium truncate leading-tight';
+          pill.style.backgroundColor = cat.bg;
+          pill.style.color = cat.text;
+          if (it.completed) pill.style.opacity = '0.45';
+          pill.textContent = it.title;
+          cell.appendChild(pill);
+        });
+
+        if (dayItems.length > 2) {
+          const more = document.createElement('span');
+          more.className = 'text-[9px] font-semibold';
+          more.style.color = 'var(--text-muted)';
+          more.textContent = `+${dayItems.length - 2}`;
+          cell.appendChild(more);
+        }
+
+        cell.addEventListener('click', () => {
+          selectedDate = dateStr;
+          renderCalendar();
+          renderSelectedDateList();
+        });
+
+        grid.appendChild(cell);
+      }
+
+      renderSelectedDateList();
+    }
+
+    function renderSelectedDateList() {
+      const [y, m, d] = selectedDate.split('-').map(Number);
+      const dayName = WEEKDAYS_KO[new Date(y, m - 1, d).getDay()];
+      document.getElementById('selected-date-label').innerHTML = `
+        ${m}월 ${d}일 (${dayName})
+        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--text-secondary);" id="selected-date-count"></span>
+      `;
+
+      const items = appData.items
+        .filter(it => it.date === selectedDate)
+        .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+      document.getElementById('selected-date-count').textContent = `${items.length}개`;
+
+      const container = document.getElementById('selected-date-items');
+      container.innerHTML = '';
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="theme-card rounded-2xl p-6 text-center text-xs" style="color: var(--text-muted);">
+            등록된 일정이나 할 일이 없습니다.<br>우측 상단 <b>+ 추가</b> 버튼으로 등록해보세요!
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(it => {
+        const cat = CATEGORIES[it.category] || CATEGORIES.personal;
+        const dday = it.showDday ? getDdayText(it.date) : null;
+
+        const row = document.createElement('div');
+        row.className = 'theme-card rounded-2xl p-3 flex items-center gap-3';
+
+        row.innerHTML = `
+          <button onclick="toggleComplete('${it.id}')" class="circle-check w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${it.completed ? 'checked' : ''}" style="border-color: ${it.completed ? 'var(--accent)' : cat.color};">
+            ${it.completed ? `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-semibold truncate ${it.completed ? 'line-through opacity-50' : ''}">${it.title}</span>
+              ${dday ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${dday.urgent ? 'bg-rose-500/20 text-rose-400' : 'bg-zinc-500/20 text-zinc-400'}">${dday.text}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2 text-[11px] mt-0.5" style="color: var(--text-muted);">
+              <span class="px-1.5 py-[1px] rounded text-[10px] font-semibold" style="background:${cat.bg}; color:${cat.text};">${cat.name}</span>
+              <span>${it.allDay || !it.time ? '종일' : it.time}</span>
+              ${it.memo ? `<span class="truncate">· ${it.memo}</span>` : ''}
+            </div>
+          </div>
+          <button onclick="deleteItem('${it.id}')" class="p-1.5 rounded-lg opacity-50 hover:opacity-100 transition" aria-label="삭제">
+            <i data-lucide="trash-2" class="w-4 h-4" style="color: var(--text-muted);"></i>
+          </button>
+        `;
+        container.appendChild(row);
+      });
+      lucide.createIcons();
+    }
+
+    // ==================== RENDER: TASKS (4-QUADRANT) ====================
+    function renderTasks() {
+      // Weekly strip centered around selectedDate
+      const strip = document.getElementById('weekly-strip');
+      strip.innerHTML = '';
+
+      const [sy, sm, sd] = selectedDate.split('-').map(Number);
+      const selObj = new Date(sy, sm - 1, sd);
+      const startOffset = -selObj.getDay(); // Start on Sunday
+
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(sy, sm - 1, sd + startOffset + i);
+        const dateStr = toDateStr(dt);
+        const isSel = dateStr === selectedDate;
+        const isTod = dateStr === TODAY_STR;
+
+        const btn = document.createElement('button');
+        btn.className = 'flex flex-col items-center py-2 rounded-xl transition';
+        if (isSel) {
+          btn.style.backgroundColor = 'var(--accent)';
+          btn.style.color = 'var(--accent-text)';
+        } else if (isTod) {
+          btn.style.backgroundColor = 'var(--accent-soft)';
+        }
+
+        btn.innerHTML = `
+          <span class="text-[10px] font-medium opacity-75">${WEEKDAYS_KO[dt.getDay()]}</span>
+          <span class="text-sm font-bold mt-0.5">${dt.getDate()}</span>
+        `;
+        btn.addEventListener('click', () => {
+          selectedDate = dateStr;
+          updateHeader();
+          renderTasks();
+        });
+        strip.appendChild(btn);
+      }
+
+      // Render 4 Quadrants
+      const quads = ['q1', 'q2', 'q3', 'q4'];
+      quads.forEach(q => {
+        const box = document.getElementById(`quad-${q}`);
+        box.innerHTML = '';
+        const list = appData.items
+          .filter(it => it.type === 'task' && (it.quadrant || 'q1') === q)
+          .sort((a, b) => Number(a.completed) - Number(b.completed));
+
+        if (list.length === 0) {
+          box.innerHTML = `<div class="text-[11px] py-6 text-center" style="color: var(--text-muted);">비어 있음</div>`;
+          return;
+        }
+
+        list.forEach(it => {
+          const cat = CATEGORIES[it.category] || CATEGORIES.personal;
+          const dday = getDdayText(it.date);
+
+          const itemEl = document.createElement('div');
+          itemEl.className = 'flex items-start gap-2 group';
+          itemEl.innerHTML = `
+            <button onclick="toggleComplete('${it.id}')" class="circle-check w-4 h-4 mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0 ${it.completed ? 'checked' : ''}" style="border-color: ${it.completed ? 'var(--accent)' : cat.color};">
+              ${it.completed ? `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium leading-snug break-words ${it.completed ? 'line-through opacity-45' : ''}">${it.title}</div>
+              <div class="text-[10px] mt-0.5 flex items-center gap-1" style="color: var(--text-muted);">
+                <span class="${dday.urgent && !it.completed ? 'text-rose-400 font-semibold' : ''}">${dday.text}</span>
+                <span>· ${it.date.slice(5).replace('-', '/')}</span>
+              </div>
+            </div>
+            <button onclick="deleteItem('${it.id}')" class="opacity-40 hover:opacity-100 p-0.5">
+              <i data-lucide="x" class="w-3 h-3" style="color: var(--text-muted);"></i>
+            </button>
+          `;
+          box.appendChild(itemEl);
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    // ==================== RENDER: RECORDS & D-DAY ====================
+    function renderRecords() {
+      const ddayList = document.getElementById('dday-list');
+      ddayList.innerHTML = '';
+
+      if (appData.ddays.length === 0) {
+        ddayList.innerHTML = `<div class="theme-card rounded-2xl p-4 text-center text-xs" style="color: var(--text-muted);">등록된 디데이가 없습니다.</div>`;
+      } else {
+        appData.ddays.forEach(dd => {
+          const info = getDdayText(dd.date);
+          const card = document.createElement('div');
+          card.className = 'theme-card rounded-2xl px-4 py-3.5 flex items-center justify-between';
+          card.innerHTML = `
+            <div>
+              <div class="text-sm font-bold">${dd.title}</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">${dd.date}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-lg font-extrabold tracking-tight ${info.urgent ? 'text-rose-400' : ''}">${info.text}</span>
+              <button onclick="deleteDday('${dd.id}')" class="opacity-40 hover:opacity-100">
+                <i data-lucide="trash-2" class="w-4 h-4" style="color: var(--text-muted);"></i>
+              </button>
+            </div>
+          `;
+          ddayList.appendChild(card);
+        });
+      }
+
+      const memoList = document.getElementById('memo-list');
+      memoList.innerHTML = '';
+      if (appData.memos.length === 0) {
+        memoList.innerHTML = `<div class="theme-card rounded-2xl p-4 text-center text-xs" style="color: var(--text-muted);">아직 남긴 기록이 없습니다.</div>`;
+      } else {
+        appData.memos.forEach(m => {
+          const card = document.createElement('div');
+          card.className = 'theme-card rounded-2xl p-3.5 flex items-start justify-between gap-3';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold mb-1" style="color: var(--text-muted);">${m.date}</div>
+              <div class="text-sm leading-relaxed break-words">${m.text}</div>
+            </div>
+            <button onclick="deleteMemo('${m.id}')" class="opacity-40 hover:opacity-100 shrink-0">
+              <i data-lucide="x" class="w-4 h-4" style="color: var(--text-muted);"></i>
+            </button>
+          `;
+          memoList.appendChild(card);
+        });
+      }
+
+      lucide.createIcons();
+    }
+
+    function toggleDdayForm() {
+      const form = document.getElementById('dday-form');
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        document.getElementById('dday-date-input').value = TODAY_STR;
+      }
+    }
+
+    function saveDday() {
+      const title = document.getElementById('dday-title-input').value.trim();
+      const date = document.getElementById('dday-date-input').value;
+      if (!title || !date) return;
+      appData.ddays.unshift({ id: 'd_' + Date.now(), title, date });
+      saveData();
+      document.getElementById('dday-title-input').value = '';
+      document.getElementById('dday-form').classList.add('hidden');
+      renderRecords();
+      showToast('디데이가 추가되었습니다');
+    }
+
+    function deleteDday(id) {
+      appData.ddays = appData.ddays.filter(d => d.id !== id);
+      saveData();
+      renderRecords();
+    }
+
+    function saveMemo() {
+      const input = document.getElementById('memo-input');
+      const text = input.value.trim();
+      if (!text) return;
+      appData.memos.unshift({ id: 'm_' + Date.now(), date: TODAY_STR, text });
+      saveData();
+      input.value = '';
+      renderRecords();
+      showToast('기록이 저장되었습니다');
+    }
+
+    function deleteMemo(id) {
+      appData.memos = appData.memos.filter(m => m.id !== id);
+      saveData();
+      renderRecords();
+    }
+
+    // ==================== ITEM ACTIONS ====================
+    function toggleComplete(id) {
+      const it = appData.items.find(x => x.id === id);
+      if (it) {
+        it.completed = !it.completed;
+        saveData();
+        renderAll();
+      }
+    }
+
+    function deleteItem(id) {
+      appData.items = appData.items.filter(x => x.id !== id);
+      saveData();
+      renderAll();
+      showToast('삭제되었습니다');
+    }
+
+    // ==================== SMART ADD MODAL ====================
+    function openAddModal(type = 'event', quad = 'q1') {
+      document.getElementById('add-modal').classList.remove('hidden');
+      document.getElementById('smart-input').value = '';
+      document.getElementById('form-title').value = '';
+      document.getElementById('form-memo').value = '';
+      document.getElementById('form-date').value = selectedDate;
+      document.getElementById('form-time').value = '';
+      document.getElementById('form-allday').checked = false;
+      document.getElementById('form-time').disabled = false;
+      document.getElementById('form-dday').checked = false;
+
+      setFormType(type);
+      setFormCategory('personal');
+      setFormQuadrant(quad);
+      lucide.createIcons();
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+
+    function setFormType(type) {
+      formType = type;
+      const evBtn = document.getElementById('type-event-btn');
+      const tkBtn = document.getElementById('type-task-btn');
+      const quadSel = document.getElementById('quadrant-selector');
+
+      if (type === 'event') {
+        evBtn.style.backgroundColor = 'var(--accent)';
+        evBtn.style.color = 'var(--accent-text)';
+        tkBtn.style.backgroundColor = 'transparent';
+        tkBtn.style.color = 'var(--text-secondary)';
+        quadSel.classList.add('hidden');
+      } else {
+        tkBtn.style.backgroundColor = 'var(--accent)';
+        tkBtn.style.color = 'var(--accent-text)';
+        evBtn.style.backgroundColor = 'transparent';
+        evBtn.style.color = 'var(--text-secondary)';
+        quadSel.classList.remove('hidden');
+      }
+    }
+
+    function setFormCategory(cat) {
+      formCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.style.borderColor = active ? CATEGORIES[cat].color : 'var(--border-subtle)';
+        btn.style.backgroundColor = active ? CATEGORIES[cat].bg : 'transparent';
+        btn.style.color = active ? CATEGORIES[cat].text : 'var(--text-secondary)';
+      });
+    }
+
+    function setFormQuadrant(q) {
+      formQuadrant = q;
+      document.querySelectorAll('.quad-pill').forEach(btn => {
+        const active = btn.dataset.quad === q;
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-subtle)';
+        btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'transparent';
+        btn.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
+      });
+    }
+
+    document.querySelectorAll('.cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => setFormCategory(btn.dataset.cat));
+    });
+
+    document.querySelectorAll('.quad-pill').forEach(btn => {
+      btn.addEventListener('click', () => setFormQuadrant(btn.dataset.quad));
+    });
+
+    function toggleAllDay() {
+      const checked = document.getElementById('form-allday').checked;
+      document.getElementById('form-time').disabled = checked;
+      if (checked) document.getElementById('form-time').value = '';
+    }
+
+    // Smart Natural Language Parser (Korean)
+    document.getElementById('smart-input').addEventListener('input', (e) => {
+      let text = e.target.value.trim();
+      if (!text) return;
+
+      let parsedDate = selectedDate;
+      let parsedTime = '';
+
+      // Keywords for dates
+      if (text.includes('오늘')) {
+        parsedDate = TODAY_STR;
+        text = text.replace('오늘', '');
+      } else if (text.includes('내일')) {
+        parsedDate = addDays(TODAY_STR, 1);
+        text = text.replace('내일', '');
+      } else if (text.includes('모레')) {
+        parsedDate = addDays(TODAY_STR, 2);
+        text = text.replace('모레', '');
+      }
+
+      // M/D or M월 D일
+      const mdMatch = text.match(/(\d{1,2})\s*[\/월]\s*(\d{1,2})\s*일?/);
+      if (mdMatch) {
+        const m = String(mdMatch[1]).padStart(2, '0');
+        const d = String(mdMatch[2]).padStart(2, '0');
+        parsedDate = `${todayObj.getFullYear()}-${m}-${d}`;
+        text = text.replace(mdMatch[0], '');
+      }
+
+      // Time: 오전/오후 H시 (M분)
+      const timeMatch = text.match(/(오전|오후)?\s*(\d{1,2})\s*시\s*(\d{1,2})?\s*분?/);
+      if (timeMatch) {
+        let h = parseInt(timeMatch[2], 10);
+        const min = timeMatch[3] ? String(timeMatch[3]).padStart(2, '0') : '00';
+        if (timeMatch[1] === '오후' && h < 12) h += 12;
+        if (timeMatch[1] === '오전' && h === 12) h = 0;
+        parsedTime = `${String(h).padStart(2, '0')}:${min}`;
+        text = text.replace(timeMatch[0], '');
+      }
+
+      document.getElementById('form-date').value = parsedDate;
+      if (parsedTime) {
+        document.getElementById('form-time').value = parsedTime;
+        document.getElementById('form-allday').checked = false;
+        document.getElementById('form-time').disabled = false;
+      }
+      document.getElementById('form-title').value = text.replace(/\s+/g, ' ').trim();
+    });
+
+    function submitItemForm() {
+      const title = document.getElementById('form-title').value.trim();
+      const date = document.getElementById('form-date').value || selectedDate;
+      const time = document.getElementById('form-time').value;
+      const allDay = document.getElementById('form-allday').checked || !time;
+      const memo = document.getElementById('form-memo').value.trim();
+      const showDday = document.getElementById('form-dday').checked;
+
+      if (!title) {
+        showToast('제목을 입력해 주세요');
+        return;
+      }
+
+      const newItem = {
+        id: 'i_' + Date.now(),
+        type: formType,
+        title,
+        category: formCategory,
+        quadrant: formType === 'task' ? formQuadrant : undefined,
+        date,
+        time: allDay ? '' : time,
+        allDay,
+        memo,
+        showDday,
+        completed: false
+      };
+
+      appData.items.push(newItem);
+      saveData();
+      selectedDate = date;
+      closeAddModal();
+      renderAll();
+      showToast('저장되었습니다');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 1800);
+    }
+
+    function renderAll() {
+      renderCalendar();
+      renderTasks();
+      renderRecords();
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(appData.theme || 'black');
+      updateHeader();
+      renderAll();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
