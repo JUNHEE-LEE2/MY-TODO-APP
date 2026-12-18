@@ -670,17 +670,17 @@
 
       if (currentTab === 'calendar') {
         titleEl.textContent = `${viewYear}년 ${viewMonth + 1}월`;
-        prevBtn.style.visibility = 'visible';
-        nextBtn.style.visibility = 'visible';
+        prevBtn.style.visibility = 'block';
+        nextBtn.style.visibility = 'block';
       } else if (currentTab === 'tasks') {
         const [y, m] = selectedDate.split('-');
         titleEl.textContent = `${y}년 ${Number(m)}월 할 일`;
-        prevBtn.style.visibility = 'hidden';
-        nextBtn.style.visibility = 'hidden';
+        prevBtn.style.visibility = 'none';
+        nextBtn.style.visibility = 'none';
       } else {
         titleEl.textContent = '기록 · 디데이';
-        prevBtn.style.visibility = 'hidden';
-        nextBtn.style.visibility = 'hidden';
+        prevBtn.style.visibility = 'none';
+        nextBtn.style.visibility = 'none';
       }
     }
 
